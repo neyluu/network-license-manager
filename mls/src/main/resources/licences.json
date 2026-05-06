@@ -1,0 +1,16 @@
+{
+    "payload": [
+        {
+            "LicenseUserName": "Dawid",
+            "ValidationTime": 600
+        },
+        {
+            "LicenseUserName": "Guest",
+            "ValidationTime": 120
+        },
+        {
+            "LicenseUserName": "Admin",
+            "ValidationTime": 0
+        }
+    ]
+}
