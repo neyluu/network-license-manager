@@ -7,18 +7,21 @@ import java.io.IOException;
 
 public class ApplicationScene extends Scene
 {
-    private final LicenseReader lr = new LicenseReader();
+    private final LicenseReader licenseReader = new LicenseReader();
 
     public ApplicationScene()
     {
         super(new VBox(), Settings.screenWidth, Settings.screenHeight);
 
-        try {
-            lr.load();
-        } catch (IOException e) {
+        try
+        {
+            licenseReader.load();
+        }
+        catch (IOException e)
+        {
             throw new RuntimeException(e);
         }
 
-        IO.println(lr.getLicences());
+        IO.println(licenseReader.getLicences());
     }
 }
