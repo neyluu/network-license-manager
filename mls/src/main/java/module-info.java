@@ -6,4 +6,6 @@ module org.example.mls {
 
     opens org.example.mls to javafx.fxml;
     exports org.example.mls;
+    exports org.example.mls.logs;
+    opens org.example.mls.logs to javafx.fxml;
 }
