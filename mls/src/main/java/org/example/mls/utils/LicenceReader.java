@@ -1,4 +1,4 @@
-package org.example.mls;
+package org.example.mls.utils;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;

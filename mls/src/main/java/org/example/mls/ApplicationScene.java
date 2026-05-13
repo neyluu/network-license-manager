@@ -11,6 +11,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import org.example.mls.logs.Log;
 import org.example.mls.logs.LogsField;
+import org.example.mls.server.MLSServer;
+import org.example.mls.utils.LicenceReader;
 
 import java.io.IOException;
 

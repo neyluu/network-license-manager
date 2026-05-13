@@ -1,4 +1,4 @@
-package org.example.mls;
+package org.example.mls.server;
 
 public class MLSServer
 {
