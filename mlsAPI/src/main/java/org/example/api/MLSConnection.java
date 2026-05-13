@@ -1,6 +1,7 @@
 package org.example.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.example.dto.Request;
 import org.example.dto.Response;
 
@@ -37,9 +38,9 @@ public class MLSConnection
         BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
         BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
 
-        final ObjectMapper mapper = new ObjectMapper();
+        final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
         String json = mapper.writeValueAsString(new Request(licenceUserName, licenceKey));
-        IO.println(json);
+        IO.println("API json" + json);
 
         writer.write(json);
         writer.newLine();
@@ -48,7 +49,7 @@ public class MLSConnection
         String responseRaw = reader.readLine();
         Response response = mapper.readValue(responseRaw, Response.class);
 
-        IO.println(response);
+        IO.println("API response" + response);
 
         return response;
     }

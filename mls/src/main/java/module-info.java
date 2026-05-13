@@ -2,14 +2,14 @@ module org.example.mls {
     requires javafx.controls;
     requires javafx.fxml;
     requires com.fasterxml.jackson.databind;
-
+    requires com.fasterxml.jackson.datatype.jsr310;
+    requires org.example.common;
 
     opens org.example.mls to javafx.fxml;
+    opens org.example.mls.server to com.fasterxml.jackson.databind;
+
     exports org.example.mls;
     exports org.example.mls.logs;
-    opens org.example.mls.logs to javafx.fxml;
     exports org.example.mls.server;
-    opens org.example.mls.server to javafx.fxml;
     exports org.example.mls.utils;
-    opens org.example.mls.utils to javafx.fxml;
 }

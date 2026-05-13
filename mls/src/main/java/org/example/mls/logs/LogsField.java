@@ -1,16 +1,15 @@
 package org.example.mls.logs;
 
 import javafx.collections.ListChangeListener;
-import javafx.collections.ObservableList;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
 public class LogsField extends VBox
 {
-    private final ObservableList<Log> logs;
+    private final Logs logs;
     private VBox logsContainer;
 
-    public LogsField(ObservableList<Log> logs)
+    public LogsField(Logs logs)
     {
         this.logs = logs;
 
@@ -23,7 +22,7 @@ public class LogsField extends VBox
         Label logsLabel = new Label("Logs");
         logsContainer = new VBox();
 
-        for (Log log : logs)
+        for (Log log : logs.getAll())
         {
             addLogLabel(log);
         }
@@ -33,7 +32,7 @@ public class LogsField extends VBox
 
     private void setupListener()
     {
-        logs.addListener((ListChangeListener<Log>) change ->
+        logs.getAll().addListener((ListChangeListener<Log>) change ->
         {
             while (change.next())
             {

@@ -1,7 +1,5 @@
 package org.example.mls;
 
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -9,23 +7,21 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import org.example.mls.logs.Log;
+import org.example.mls.logs.Logs;
 import org.example.mls.logs.LogsField;
 import org.example.mls.server.MLSServer;
-import org.example.mls.utils.LicenceReader;
-
-import java.io.IOException;
 
 public class ApplicationScene extends Scene
 {
-    private final LicenceReader licenseReader = new LicenceReader();
+    private Logs logs = new Logs();
+
     private final MLSServer server = new MLSServer();
 
     private VBox layout;
     private TextField portInputField;
     private Button startButton;
+    private Button stopButton;
 
-    private ObservableList<Log> logs = FXCollections.observableArrayList();
 
     public ApplicationScene()
     {
@@ -33,31 +29,22 @@ public class ApplicationScene extends Scene
 
         layout = (VBox) getRoot();
 
-        try
-        {
-            licenseReader.load();
-        }
-        catch (IOException e)
-        {
-            throw new RuntimeException(e);
-        }
-
-        IO.println(licenseReader.getLicences());
-
 
         HBox portContainer = new HBox();
         Label portLabel = new Label("Port: ");
         portInputField = new TextField();
         portInputField.setPromptText("PORT");
         portInputField.setTextFormatter(getNumberFormatter());
-        startButton = new Button();
-        startButton.setText("Start");
-        portContainer.getChildren().addAll(portLabel, portInputField, startButton);
+        startButton = new Button("Start");
+        startButton.setOnAction(e -> onStart());
+        stopButton = new Button("Stop");
+        stopButton.setOnAction(e -> onStop());
+        portContainer.getChildren().addAll(portLabel, portInputField, startButton, stopButton);
 
 
         // ==== TMP
-            logs.add(new Log("TEST LOG 1"));
-            logs.add(new Log("TEST LOG 2"));
+        logs.add("TEST LOG 1");
+        logs.add("TEST LOG 2");
         // =======
 
         LogsField logsField = new LogsField(logs);
@@ -77,5 +64,24 @@ public class ApplicationScene extends Scene
                     }
                     return null;
                 });
+    }
+
+    private void onStart()
+    {
+        int port = Integer.parseInt(portInputField.getText());
+
+        try
+        {
+            server.start(port);
+        }
+        catch (Exception e)
+        {
+            logs.add(String.format("Failed to start server on port %d, reason: %s", port, e.getMessage()));
+        }
+    }
+
+    private void onStop()
+    {
+        server.stop();
     }
 }
