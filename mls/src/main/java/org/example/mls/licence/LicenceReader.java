@@ -1,4 +1,4 @@
-package org.example.mls.utils;
+package org.example.mls.licence;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,6 +17,7 @@ public class LicenceReader
 
     private final String licencesFile = "licences.json";
     private List<LicenceEntry> licences = null;
+    private List<ActiveLicence> activeLicences;
 
     public void load() throws IOException
     {
@@ -24,10 +25,19 @@ public class LicenceReader
         final InputStream file = getClass().getClassLoader().getResourceAsStream(licencesFile);
         LicenceResponse data = mapper.readValue(file, LicenceResponse.class);
         licences = data.payload();
+
+        activeLicences = licences.stream()
+                .map(ActiveLicence::new)
+                .toList();
     }
 
     public List<LicenceEntry> getLicences()
     {
         return licences;
+    }
+
+    public List<ActiveLicence> getActiveLicences()
+    {
+        return activeLicences;
     }
 }

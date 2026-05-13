@@ -12,4 +12,5 @@ module org.example.mls {
     exports org.example.mls.logs;
     exports org.example.mls.server;
     exports org.example.mls.utils;
+    exports org.example.mls.licence;
 }
