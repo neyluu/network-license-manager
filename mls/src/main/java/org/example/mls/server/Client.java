@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.example.dto.Request;
 import org.example.dto.Response;
-import org.example.mls.licence.ActiveLicence;
 import org.example.mls.licence.LicenceManager;
+import org.example.mls.licence.LicenceResult;
 import org.example.mls.utils.MD5LicenceKey;
 
 import java.io.*;
@@ -47,7 +47,6 @@ public class Client
         {
             String requestRaw = reader.readLine();
             Request request = mapper.readValue(requestRaw, Request.class);
-            IO.println("req" + requestRaw);
 
             String key = MD5LicenceKey.generate(request.licenceUserName());
             if(! key.equals(request.licenceKey()))
@@ -62,18 +61,15 @@ public class Client
                 return;
             }
 
-            IO.println(request.licenceUserName());
+            LicenceResult licence = licenceManager.tryAcquire(request.licenceUserName());
 
-            ActiveLicence licence = licenceManager.tryAcquire(request.licenceUserName());
-            IO.println(licence);
-
-            if(licence == null)
+            if(licence.getStatus() != LicenceResult.Status.OK)
             {
                 sendResponse(new Response(
                         request.licenceUserName(),
                         false,
                         null,
-                        "Licence is already in use!"
+                        licence.getMessage()
                 ));
 
                 return;
@@ -82,11 +78,9 @@ public class Client
             sendResponse(new Response(
                     request.licenceUserName(),
                     true,
-                    licence.getExpiry(),
+                    licence.getLicence().getExpiry(),
                     null
             ));
-
-            IO.println("end");
         }
         catch(IOException e)
         {

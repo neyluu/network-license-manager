@@ -1,6 +1,5 @@
 package org.example.mls.licence;
 
-import java.time.Instant;
 import java.util.List;
 
 public class LicenceManager
@@ -13,31 +12,31 @@ public class LicenceManager
         this.licences = licences;
     }
 
-    public ActiveLicence tryAcquire(String user)
+    public LicenceResult tryAcquire(String user)
     {
-        IO.println(licences.size());
-
         synchronized (lock)
         {
-            for (ActiveLicence l : licences)
+            ActiveLicence licence = licences.stream()
+                    .filter(l -> l.getEntry().licenceUserName().equals(user))
+                    .findFirst()
+                    .orElse(null);
+
+            if(licence == null)
             {
-                if (l.getEntry().licenceUserName().equals(user) && !l.isOccupied())
-                {
-                    if (l.tryOccupy())
-                    {
-                        return l;
-                    }
-                }
+                return LicenceResult.noLicence();
             }
 
-            return null;
+            if( ! licence.tryOccupy())
+            {
+                return LicenceResult.occupied();
+            }
+
+            return LicenceResult.ok(licence);
         }
     }
 
     public void releaseExpired()
     {
-        long now = Instant.now().getEpochSecond();
-
         synchronized (lock)
         {
             for (ActiveLicence l : licences)
