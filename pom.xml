@@ -13,6 +13,7 @@
         <module>mls</module>
         <module>mlsAPI</module>
         <module>demoApp</module>
+        <module>common</module>
     </modules>
 
     <properties>
