@@ -2,6 +2,7 @@ package org.example.mls.server;
 
 import org.example.mls.licence.LicenceManager;
 import org.example.mls.licence.LicenceReader;
+import org.example.mls.logs.Logs;
 
 import java.io.IOException;
 import java.net.Socket;
@@ -12,9 +13,12 @@ public class ClientManager
 {
     private final List<Client> clients = new ArrayList<>();
     private final LicenceManager licenceManager;
+    private final Logs logs;
 
-    public ClientManager()
+    public ClientManager(Logs logs)
     {
+        this.logs = logs;
+
         LicenceReader licenceReader = new LicenceReader();
         try
         {
@@ -22,7 +26,7 @@ public class ClientManager
         }
         catch (IOException e)
         {
-            IO.println("Failed to read licences");
+            logs.add("Failed to load licences: " + e.getMessage());
         }
 
         licenceManager = new LicenceManager(licenceReader.getActiveLicences());
@@ -30,7 +34,9 @@ public class ClientManager
 
     public void add(Socket socket)
     {
-        Client client = new Client(socket, licenceManager);
+        logs.add("New client accepted");
+
+        Client client = new Client(socket, licenceManager, logs);
         clients.add(client);
     }
 }

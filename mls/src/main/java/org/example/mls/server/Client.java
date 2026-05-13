@@ -6,6 +6,7 @@ import org.example.dto.Request;
 import org.example.dto.Response;
 import org.example.mls.licence.LicenceManager;
 import org.example.mls.licence.LicenceResult;
+import org.example.mls.logs.Logs;
 import org.example.mls.utils.MD5LicenceKey;
 
 import java.io.*;
@@ -15,16 +16,18 @@ import java.nio.charset.StandardCharsets;
 public class Client
 {
     private final LicenceManager licenceManager;
+    private final Logs logs;
     private Thread thread;
     private Socket socket;
     private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
     private BufferedReader reader;
     private BufferedWriter writer;
 
-    public Client(Socket socket, LicenceManager licenceManager)
+    public Client(Socket socket, LicenceManager licenceManager, Logs logs)
     {
         this.socket = socket;
         this.licenceManager = licenceManager;
+        this.logs = logs;
 
         try
         {
@@ -33,7 +36,7 @@ public class Client
         }
         catch (IOException e)
         {
-            IO.println(e.getMessage());
+            logs.add("Failed to initialize client: " + e.getMessage());
             return;
         }
 
@@ -58,6 +61,8 @@ public class Client
                         "Invalid licence key!"
                 ));
 
+                logs.add("Licence denied: invalid licence key");
+
                 return;
             }
 
@@ -72,6 +77,8 @@ public class Client
                         licence.getMessage()
                 ));
 
+                logs.add("Licence denied: " + licence.getMessage());
+
                 return;
             }
 
@@ -81,10 +88,12 @@ public class Client
                     licence.getLicence().getExpiry(),
                     null
             ));
+
+            logs.add("Licence accepted");
         }
         catch(IOException e)
         {
-            IO.println(e.getMessage());
+            logs.add("Connection error: " + e.getMessage());
         }
     }
 

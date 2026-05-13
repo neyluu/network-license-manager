@@ -1,5 +1,7 @@
 package org.example.mls.server;
 
+import org.example.mls.logs.Logs;
+
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -9,7 +11,14 @@ public class MLSServer
     private ServerSocket socket;
     private Thread thread;
     private boolean isRunning = false;
-    private ClientManager clientManager = new ClientManager();
+    private ClientManager clientManager;
+    private final Logs logs;
+
+    public MLSServer(Logs logs)
+    {
+        this.logs = logs;
+        clientManager = new ClientManager(logs);
+    }
 
     public void start(int port) throws IOException
     {
@@ -17,19 +26,18 @@ public class MLSServer
 
         isRunning = true;
 
-        IO.println("STARTED");
-
         thread = new Thread(this::run);
         thread.start();
     }
 
     public void stop()
     {
-
+        logs.add("Server stopped");
     }
 
     private void run()
     {
+        logs.add("Server started");
         while(isRunning)
         {
             try
@@ -39,7 +47,7 @@ public class MLSServer
             }
             catch (IOException e)
             {
-                IO.println("Failed to accept socket" + e.getMessage());
+                logs.add("Failed to accept socket: " + e.getMessage());
             }
         }
     }

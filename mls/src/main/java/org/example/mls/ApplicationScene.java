@@ -15,7 +15,7 @@ public class ApplicationScene extends Scene
 {
     private Logs logs = new Logs();
 
-    private final MLSServer server = new MLSServer();
+    private final MLSServer server = new MLSServer(logs);
 
     private VBox layout;
     private TextField portInputField;
@@ -40,12 +40,6 @@ public class ApplicationScene extends Scene
         stopButton = new Button("Stop");
         stopButton.setOnAction(e -> onStop());
         portContainer.getChildren().addAll(portLabel, portInputField, startButton, stopButton);
-
-
-        // ==== TMP
-        logs.add("TEST LOG 1");
-        logs.add("TEST LOG 2");
-        // =======
 
         LogsField logsField = new LogsField(logs);
 
