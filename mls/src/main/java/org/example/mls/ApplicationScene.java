@@ -16,7 +16,7 @@ import java.io.IOException;
 
 public class ApplicationScene extends Scene
 {
-    private final LicenseReader licenseReader = new LicenseReader();
+    private final LicenceReader licenseReader = new LicenceReader();
     private final MLSServer server = new MLSServer();
 
     private VBox layout;

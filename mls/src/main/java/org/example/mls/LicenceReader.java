@@ -1,20 +1,22 @@
 package org.example.mls;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 
-public class LicenseReader
+public class LicenceReader
 {
-    public record LicenceEntry(String LicenseUserName, int ValidationTime) {}
+    public record LicenceEntry(
+            @JsonProperty("LicenceUserName")    String licenceUserName,
+            @JsonProperty("ValidationTime")     int validationTime
+    ) {}
     public record LicenceResponse(List<LicenceEntry> payload) {}
 
     private final String licencesFile = "licences.json";
     private List<LicenceEntry> licences = null;
-
-    public LicenseReader() {}
 
     public void load() throws IOException
     {
