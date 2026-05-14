@@ -85,7 +85,7 @@ public class ApplicationScene extends Scene
 
     private void onStop()
     {
-        server.stop();
+        server.close();
     }
 
     private void onLicenceShow()

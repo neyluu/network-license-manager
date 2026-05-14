@@ -44,6 +44,21 @@ public class Client
         thread.start();
     }
 
+    public void close()
+    {
+        try
+        {
+            if(socket != null && !socket.isClosed())
+            {
+                socket.close();
+            }
+        }
+        catch (IOException e)
+        {
+            logs.add("Closing client failed " + e.getMessage());
+        }
+    }
+
     private void start()
     {
         try
@@ -94,6 +109,9 @@ public class Client
         catch(IOException e)
         {
             logs.add("Connection error: " + e.getMessage());
+        }
+        finally {
+            close();
         }
     }
 

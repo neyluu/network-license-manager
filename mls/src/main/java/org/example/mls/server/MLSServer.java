@@ -32,9 +32,30 @@ public class MLSServer
         thread.start();
     }
 
-    public void stop()
+    public void close()
     {
-        logs.add("Server stopped");
+        clientManager.close();
+
+        isRunning = false;
+
+        try
+        {
+            if (socket != null && !socket.isClosed())
+            {
+                socket.close();
+            }
+
+            if (thread != null)
+            {
+                thread.join();
+            }
+        }
+        catch (Exception e)
+        {
+            logs.add("Failed to close server " + e.getMessage());
+        }
+
+        logs.add("Server closed");
     }
 
     private void run()
@@ -49,6 +70,8 @@ public class MLSServer
             }
             catch (IOException e)
             {
+                if(!isRunning) return;
+
                 logs.add("Failed to accept socket: " + e.getMessage());
             }
         }

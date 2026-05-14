@@ -44,4 +44,10 @@ public class ClientManager
     {
         return licenceManager;
     }
+
+    public void close()
+    {
+        licenceManager.close();
+        clients.forEach(Client::close);
+    }
 }

@@ -35,4 +35,9 @@ public class LicenceManager
     {
         return licences;
     }
+
+    public void close()
+    {
+        ActiveLicence.shutdownScheduler();
+    }
 }

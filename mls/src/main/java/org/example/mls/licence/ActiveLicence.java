@@ -78,4 +78,9 @@ public class ActiveLicence
     {
         return entry;
     }
+
+    public static void shutdownScheduler()
+    {
+        scheduler.shutdown();
+    }
 }
