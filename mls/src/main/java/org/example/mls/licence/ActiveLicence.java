@@ -36,6 +36,8 @@ public class ActiveLicence
 
     public boolean isExpired()
     {
+        if(entry.validationTime() == 0) return false;
+
         Instant e = expiry.get();
         return e != null && Instant.now().isAfter(e);
     }
