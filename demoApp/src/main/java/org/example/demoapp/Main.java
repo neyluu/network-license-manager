@@ -27,15 +27,8 @@ public class Main
         mlsConnection.setLicence(validRequest.licenceUserName(), validRequest.licenceKey());
 //        mlsConnection.setLicence(invalidRequest.licenceUserName(), invalidRequest.licenceKey());
 
-        try
-        {
-            Response response = mlsConnection.getLicenceToken();
-            IO.println(response);
-        }
-        catch (IOException e)
-        {
-            IO.println("Getting token error: " + e.getMessage());
-        }
+        Response response = mlsConnection.getLicenceToken();
+        IO.println(response);
     }
 
     static void main()

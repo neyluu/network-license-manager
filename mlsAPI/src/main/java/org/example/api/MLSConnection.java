@@ -8,6 +8,9 @@ import org.example.dto.Response;
 import java.io.*;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.concurrent.*;
 
 public class MLSConnection
 {
@@ -17,7 +20,12 @@ public class MLSConnection
     private String licenceUserName;
     private String licenceKey;
 
-    private Socket socket;
+    private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+
+    private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+
+    private volatile Response token;
+    private volatile ScheduledFuture<?> refreshTask;
 
     public void start(String ip, int port)
     {
@@ -31,31 +39,134 @@ public class MLSConnection
         this.licenceKey = licenceKey;
     }
 
-    public Response getLicenceToken() throws IOException
+    public Response getLicenceToken()
     {
-        socket = new Socket(ip, port);
+        try
+        {
+            if (isTokenValid())
+            {
+                return token;
+            }
 
-        BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
-        BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
+            Response newToken = fetchToken();
 
-        final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
-        String json = mapper.writeValueAsString(new Request(licenceUserName, licenceKey));
-        IO.println("API json" + json);
+            if (newToken == null || !newToken.licence())
+            {
+                token = newToken;
+                cancelRefresh();
+                return token;
+            }
 
-        writer.write(json);
-        writer.newLine();
-        writer.flush();
+            token = newToken;
+            scheduleRefresh(newToken);
 
-        String responseRaw = reader.readLine();
-        Response response = mapper.readValue(responseRaw, Response.class);
+            return token;
+        }
+        catch (Exception e)
+        {
+            token = new Response(
+                    licenceUserName,
+                    false,
+                    null,
+                    "MLS connection error: " + e.getMessage()
+            );
 
-        IO.println("API response" + response);
+            cancelRefresh();
 
-        return response;
+            return token;
+        }
+    }
+
+    private Response fetchToken() throws IOException
+    {
+        try (
+            Socket socket = new Socket(ip, port);
+            BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8))
+        )
+        {
+            Request request = new Request(licenceUserName, licenceKey);
+
+            String json = mapper.writeValueAsString(request);
+
+            writer.write(json);
+            writer.newLine();
+            writer.flush();
+
+            String responseRaw = reader.readLine();
+
+            return mapper.readValue(responseRaw, Response.class);
+        }
+    }
+
+    private boolean isTokenValid()
+    {
+        if (token == null) return false;
+        if (!token.licence()) return false;
+        if (token.expired() == null) return false;
+
+        return Instant.now().isBefore(token.expired());
+    }
+
+    private void scheduleRefresh(Response t)
+    {
+        cancelRefresh();
+
+        if (t.expired() == null) return;
+
+        long delay = Math.max(
+                1,
+                Duration.between(Instant.now(), t.expired()).toSeconds() + 1
+        );
+
+        refreshTask = scheduler.schedule(
+                this::safeRefresh,
+                delay,
+                TimeUnit.SECONDS
+        );
+    }
+
+    private void safeRefresh()
+    {
+        try
+        {
+            Response newToken = fetchToken();
+
+            if (newToken == null || !newToken.licence())
+            {
+                token = newToken;
+                cancelRefresh();
+                return;
+            }
+
+            token = newToken;
+            scheduleRefresh(newToken);
+        }
+        catch (Exception e)
+        {
+            token = new Response(
+                    licenceUserName,
+                    false,
+                    null,
+                    "Refresh failed: " + e.getMessage()
+            );
+
+            cancelRefresh();
+        }
+    }
+
+    private void cancelRefresh()
+    {
+        if (refreshTask != null)
+        {
+            refreshTask.cancel(false);
+            refreshTask = null;
+        }
     }
 
     public void stop()
     {
-
+        cancelRefresh();
+        scheduler.shutdownNow();
     }
 }
