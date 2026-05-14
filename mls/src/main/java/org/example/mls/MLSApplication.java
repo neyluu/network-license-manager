@@ -2,6 +2,7 @@ package org.example.mls;
 
 import javafx.application.Application;
 import javafx.stage.Stage;
+import org.example.mls.ui.ApplicationScene;
 
 public class MLSApplication extends Application {
     @Override

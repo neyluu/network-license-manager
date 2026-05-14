@@ -48,4 +48,9 @@ public class LicenceManager
             }
         }
     }
+
+    public List<ActiveLicence> getLicences()
+    {
+        return licences;
+    }
 }

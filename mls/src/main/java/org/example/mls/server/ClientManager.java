@@ -39,4 +39,9 @@ public class ClientManager
         Client client = new Client(socket, licenceManager, logs);
         clients.add(client);
     }
+
+    public LicenceManager getLicenceManager()
+    {
+        return licenceManager;
+    }
 }

@@ -13,4 +13,6 @@ module org.example.mls {
     exports org.example.mls.server;
     exports org.example.mls.utils;
     exports org.example.mls.licence;
+    exports org.example.mls.ui;
+    opens org.example.mls.ui to javafx.fxml;
 }

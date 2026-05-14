@@ -1,12 +1,12 @@
-package org.example.mls;
+package org.example.mls.ui;
 
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-import javafx.scene.control.TextFormatter;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import org.example.mls.Settings;
+import org.example.mls.licence.ActiveLicence;
+import org.example.mls.licence.LicenceReader;
 import org.example.mls.logs.Logs;
 import org.example.mls.logs.LogsField;
 import org.example.mls.server.MLSServer;
@@ -15,13 +15,13 @@ public class ApplicationScene extends Scene
 {
     private Logs logs = new Logs();
 
-    private final MLSServer server = new MLSServer(logs);
+    private MLSServer server;
 
     private VBox layout;
     private TextField portInputField;
     private Button startButton;
     private Button stopButton;
-
+    private Button showLicencesButton;
 
     public ApplicationScene()
     {
@@ -32,19 +32,27 @@ public class ApplicationScene extends Scene
 
         HBox portContainer = new HBox();
         Label portLabel = new Label("Port: ");
+
         portInputField = new TextField();
         portInputField.setPromptText("PORT");
         portInputField.setTextFormatter(getNumberFormatter());
+
         startButton = new Button("Start");
         startButton.setOnAction(e -> onStart());
+
         stopButton = new Button("Stop");
         stopButton.setOnAction(e -> onStop());
-        portContainer.getChildren().addAll(portLabel, portInputField, startButton, stopButton);
+
+        showLicencesButton = new Button("Show licences");
+        showLicencesButton.setOnAction(e -> onLicenceShow());
+
+        portContainer.getChildren().addAll(portLabel, portInputField, startButton, stopButton, showLicencesButton);
 
         LogsField logsField = new LogsField(logs);
 
         layout.getChildren().addAll(portContainer, logsField);
     }
+
 
     private TextFormatter<String> getNumberFormatter()
     {
@@ -66,6 +74,7 @@ public class ApplicationScene extends Scene
 
         try
         {
+            server = new MLSServer(logs);
             server.start(port);
         }
         catch (Exception e)
@@ -77,5 +86,33 @@ public class ApplicationScene extends Scene
     private void onStop()
     {
         server.stop();
+    }
+
+    private void onLicenceShow()
+    {
+        Alert alert = new Alert(Alert.AlertType.NONE);
+        alert.getButtonTypes().add(ButtonType.OK);
+        alert.setHeaderText("Licence list:");
+
+        StringBuilder licencesText = new StringBuilder();
+
+        if(server != null)
+        {
+            for(ActiveLicence licence : server.getLicences())
+            {
+                LicenceReader.LicenceEntry entry = licence.getEntry();
+
+                licencesText.append("LicenceUserName: ").append(entry.licenceUserName()).append("\n");
+                licencesText.append("ValidationTime: ").append(entry.validationTime()).append("\n");
+                licencesText.append("________________________________\n\n");
+            }
+        }
+        else
+        {
+            licencesText.append("No licences, server not started!");
+        }
+
+        alert.setContentText(licencesText.toString());
+        alert.show();
     }
 }

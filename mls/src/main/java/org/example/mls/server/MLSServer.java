@@ -1,10 +1,12 @@
 package org.example.mls.server;
 
+import org.example.mls.licence.ActiveLicence;
 import org.example.mls.logs.Logs;
 
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.List;
 
 public class MLSServer
 {
@@ -50,5 +52,10 @@ public class MLSServer
                 logs.add("Failed to accept socket: " + e.getMessage());
             }
         }
+    }
+
+    public List<ActiveLicence> getLicences()
+    {
+        return clientManager.getLicenceManager().getLicences();
     }
 }
