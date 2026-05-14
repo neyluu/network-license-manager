@@ -2,6 +2,7 @@ package org.example.mls.logs;
 
 import javafx.collections.ListChangeListener;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
 
 public class LogsField extends VBox
@@ -20,14 +21,19 @@ public class LogsField extends VBox
     private void initLayout()
     {
         Label logsLabel = new Label("Logs");
+
         logsContainer = new VBox();
+
+        ScrollPane scrollPane = new ScrollPane(logsContainer);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setPrefHeight(300);
 
         for (Log log : logs.getAll())
         {
             addLogLabel(log);
         }
 
-        getChildren().addAll(logsLabel, logsContainer);
+        getChildren().addAll(logsLabel, scrollPane);
     }
 
     private void setupListener()
