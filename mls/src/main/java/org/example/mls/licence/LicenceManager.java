@@ -5,7 +5,6 @@ import java.util.List;
 public class LicenceManager
 {
     private final List<ActiveLicence> licences;
-    private final Object lock = new Object();
 
     public LicenceManager(List<ActiveLicence> licences)
     {
@@ -14,39 +13,22 @@ public class LicenceManager
 
     public LicenceResult tryAcquire(String user)
     {
-        synchronized (lock)
+        ActiveLicence licence = licences.stream()
+                .filter(l -> l.getEntry().licenceUserName().equals(user))
+                .findFirst()
+                .orElse(null);
+
+        if (licence == null)
         {
-            ActiveLicence licence = licences.stream()
-                    .filter(l -> l.getEntry().licenceUserName().equals(user))
-                    .findFirst()
-                    .orElse(null);
-
-            if(licence == null)
-            {
-                return LicenceResult.noLicence();
-            }
-
-            if( ! licence.tryOccupy())
-            {
-                return LicenceResult.occupied();
-            }
-
-            return LicenceResult.ok(licence);
+            return LicenceResult.noLicence();
         }
-    }
 
-    public void releaseExpired()
-    {
-        synchronized (lock)
+        if (!licence.tryOccupy())
         {
-            for (ActiveLicence l : licences)
-            {
-                if (l.isOccupied() && l.isExpired())
-                {
-                    l.release();
-                }
-            }
+            return LicenceResult.occupied();
         }
+
+        return LicenceResult.ok(licence);
     }
 
     public List<ActiveLicence> getLicences()

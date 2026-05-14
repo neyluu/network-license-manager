@@ -1,57 +1,78 @@
 package org.example.mls.licence;
 
 import java.time.Instant;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 
 public class ActiveLicence
 {
+    private static final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+
     private final LicenceReader.LicenceEntry entry;
 
-    private final AtomicBoolean occupied = new AtomicBoolean(false);
-    private final AtomicReference<Instant> expiry = new AtomicReference<>();
+    private boolean occupied;
+    private Instant expiry;
+    private ScheduledFuture<?> expiryTask;
 
     public ActiveLicence(LicenceReader.LicenceEntry entry)
     {
         this.entry = entry;
     }
 
-    public boolean tryOccupy()
+    public synchronized boolean tryOccupy()
     {
-        boolean success = occupied.compareAndSet(false, true);
-
-        if (success)
+        if (occupied)
         {
-            expiry.set(Instant.now().plusSeconds(entry.validationTime()));
+            return false;
         }
 
-        return success;
+        occupied = true;
+
+        if (entry.validationTime() > 0)
+        {
+            expiry = Instant.now().plusSeconds(entry.validationTime());
+
+            expiryTask = scheduler.schedule(
+                    this::release,
+                    entry.validationTime(),
+                    TimeUnit.SECONDS
+            );
+        }
+
+        return true;
     }
 
-    public void release()
+    public synchronized void release()
     {
-        occupied.set(false);
-        expiry.set(null);
+        occupied = false;
+        expiry = null;
+
+        if (expiryTask != null)
+        {
+            expiryTask.cancel(false);
+            expiryTask = null;
+        }
     }
 
     public boolean isExpired()
     {
         if(entry.validationTime() == 0) return false;
 
-        Instant e = expiry.get();
+        Instant e = expiry;
         return e != null && Instant.now().isAfter(e);
     }
 
-    public boolean isOccupied()
+    public synchronized boolean isOccupied()
     {
-        return occupied.get();
+        return occupied;
     }
 
-    public Instant getExpiry()
+    public synchronized Instant getExpiry()
     {
-        return expiry.get();
+        return expiry;
     }
-
 
     public LicenceReader.LicenceEntry getEntry()
     {
