@@ -14,22 +14,14 @@ import org.example.utils.IntFormatter;
 
 public class ApplicationScene extends Scene
 {
-    private Logs logs = new Logs();
-
+    private final Logs logs = new Logs();
     private MLSServer server;
-
-    private VBox layout;
-    private TextField portInputField;
-    private Button startButton;
-    private Button stopButton;
-    private Button showLicencesButton;
+    private final TextField portInputField;
 
     public ApplicationScene()
     {
         super(new VBox(), Settings.screenWidth, Settings.screenHeight);
-
-        layout = (VBox) getRoot();
-
+        VBox layout = (VBox) getRoot();
 
         HBox portContainer = new HBox();
         Label portLabel = new Label("Port: ");
@@ -38,13 +30,13 @@ public class ApplicationScene extends Scene
         portInputField.setPromptText("PORT");
         portInputField.setTextFormatter(IntFormatter.get());
 
-        startButton = new Button("Start");
+        Button startButton = new Button("Start");
         startButton.setOnAction(e -> onStart());
 
-        stopButton = new Button("Stop");
+        Button stopButton = new Button("Stop");
         stopButton.setOnAction(e -> onStop());
 
-        showLicencesButton = new Button("Show licences");
+        Button showLicencesButton = new Button("Show licences");
         showLicencesButton.setOnAction(e -> onLicenceShow());
 
         portContainer.getChildren().addAll(portLabel, portInputField, startButton, stopButton, showLicencesButton);

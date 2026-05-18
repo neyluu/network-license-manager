@@ -18,20 +18,17 @@ public class ActiveLicence
     {
         cleanupIfExpired();
 
-        // renew
         if(user.equals(owner))
         {
             extend();
             return true;
         }
 
-        // occupied by someone else
         if(owner != null)
         {
             return false;
         }
 
-        // new acquire
         owner = user;
         extend();
 
@@ -46,8 +43,7 @@ public class ActiveLicence
             return;
         }
 
-        expiry = Instant.now()
-                .plusSeconds(entry.validationTime());
+        expiry = Instant.now().plusSeconds(entry.validationTime());
     }
 
     private void cleanupIfExpired()

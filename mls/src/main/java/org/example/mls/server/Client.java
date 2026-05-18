@@ -17,8 +17,7 @@ public class Client
 {
     private final LicenceManager licenceManager;
     private final Logs logs;
-    private Thread thread;
-    private Socket socket;
+    private final Socket socket;
     private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
     private BufferedReader reader;
     private BufferedWriter writer;
@@ -40,7 +39,7 @@ public class Client
             return;
         }
 
-        thread = new Thread(this::start);
+        Thread thread = new Thread(this::start);
         thread.start();
     }
 

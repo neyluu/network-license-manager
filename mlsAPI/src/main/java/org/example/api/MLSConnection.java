@@ -42,7 +42,7 @@ public class MLSConnection
 
         this.stopped = false;
 
-        if (scheduler == null || scheduler.isShutdown() || scheduler.isTerminated())
+        if(scheduler == null || scheduler.isShutdown() || scheduler.isTerminated())
         {
             scheduler = Executors.newSingleThreadScheduledExecutor();
         }
@@ -116,6 +116,7 @@ public class MLSConnection
     {
         if(token == null) return false;
         if(!token.licence()) return false;
+        if(token.licence() && token.expired() == null) return true;
         if(token.expired() == null) return false;
 
         return Instant.now().isBefore(token.expired());
