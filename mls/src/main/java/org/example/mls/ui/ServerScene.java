@@ -12,13 +12,15 @@ import org.example.logs.LogsField;
 import org.example.mls.server.MLSServer;
 import org.example.utils.IntFormatter;
 
-public class ApplicationScene extends Scene
+public class ServerScene extends Scene
 {
     private final Logs logs = new Logs();
     private MLSServer server;
     private final TextField portInputField;
+    private final Button startButton;
+    private final Button stopButton;
 
-    public ApplicationScene()
+    public ServerScene()
     {
         super(new VBox(), Settings.screenWidth, Settings.screenHeight);
         VBox layout = (VBox) getRoot();
@@ -30,10 +32,10 @@ public class ApplicationScene extends Scene
         portInputField.setPromptText("PORT");
         portInputField.setTextFormatter(IntFormatter.get());
 
-        Button startButton = new Button("Start");
+        startButton = new Button("Start");
         startButton.setOnAction(e -> onStart());
 
-        Button stopButton = new Button("Stop");
+        stopButton = new Button("Stop");
         stopButton.setOnAction(e -> onStop());
 
         Button showLicencesButton = new Button("Show licences");
@@ -44,6 +46,8 @@ public class ApplicationScene extends Scene
         LogsField logsField = new LogsField(logs);
 
         layout.getChildren().addAll(portContainer, logsField);
+
+        stopButton.setDisable(true);
     }
 
     private void onStart()
@@ -59,11 +63,16 @@ public class ApplicationScene extends Scene
         {
             logs.add(String.format("Failed to start server on port %d, reason: %s", port, e.getMessage()));
         }
+
+        startButton.setDisable(true);
+        stopButton.setDisable(false);
     }
 
     private void onStop()
     {
         server.close();
+        startButton.setDisable(false);
+        stopButton.setDisable(true);
     }
 
     private void onLicenceShow()
