@@ -1,4 +1,4 @@
-package org.example.mls.logs;
+package org.example.logs;
 
 import javafx.collections.ListChangeListener;
 import javafx.scene.control.Label;

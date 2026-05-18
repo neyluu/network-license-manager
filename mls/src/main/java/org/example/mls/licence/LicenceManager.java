@@ -23,7 +23,7 @@ public class LicenceManager
             return LicenceResult.noLicence();
         }
 
-        if (!licence.tryOccupy())
+        if (!licence.tryAcquire(user))
         {
             return LicenceResult.occupied();
         }
@@ -34,10 +34,5 @@ public class LicenceManager
     public List<ActiveLicence> getLicences()
     {
         return licences;
-    }
-
-    public void close()
-    {
-        ActiveLicence.shutdownScheduler();
     }
 }

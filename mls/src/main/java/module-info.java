@@ -4,12 +4,12 @@ module org.example.mls {
     requires com.fasterxml.jackson.databind;
     requires com.fasterxml.jackson.datatype.jsr310;
     requires org.example.common;
+    requires java.sql;
 
     opens org.example.mls to javafx.fxml;
     opens org.example.mls.server to com.fasterxml.jackson.databind;
 
     exports org.example.mls;
-    exports org.example.mls.logs;
     exports org.example.mls.server;
     exports org.example.mls.utils;
     exports org.example.mls.licence;

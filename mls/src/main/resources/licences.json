@@ -5,12 +5,12 @@
             "ValidationTime": 5
         },
         {
-            "LicenceUserName": "Guest",
-            "ValidationTime": 120
-        },
-        {
             "LicenceUserName": "Admin",
             "ValidationTime": 0
+        },
+        {
+            "LicenceUserName": "Adam",
+            "ValidationTime": 10
         }
     ]
 }

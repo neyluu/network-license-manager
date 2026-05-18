@@ -7,9 +7,10 @@ import javafx.scene.layout.VBox;
 import org.example.mls.Settings;
 import org.example.mls.licence.ActiveLicence;
 import org.example.mls.licence.LicenceReader;
-import org.example.mls.logs.Logs;
-import org.example.mls.logs.LogsField;
+import org.example.logs.Logs;
+import org.example.logs.LogsField;
 import org.example.mls.server.MLSServer;
+import org.example.utils.IntFormatter;
 
 public class ApplicationScene extends Scene
 {
@@ -35,7 +36,7 @@ public class ApplicationScene extends Scene
 
         portInputField = new TextField();
         portInputField.setPromptText("PORT");
-        portInputField.setTextFormatter(getNumberFormatter());
+        portInputField.setTextFormatter(IntFormatter.get());
 
         startButton = new Button("Start");
         startButton.setOnAction(e -> onStart());
@@ -51,21 +52,6 @@ public class ApplicationScene extends Scene
         LogsField logsField = new LogsField(logs);
 
         layout.getChildren().addAll(portContainer, logsField);
-    }
-
-
-    private TextFormatter<String> getNumberFormatter()
-    {
-        return
-                new TextFormatter<>(change ->
-                {
-                    String newText = change.getControlNewText();
-                    if (newText.matches("[0-9]*"))
-                    {
-                        return change;
-                    }
-                    return null;
-                });
     }
 
     private void onStart()
@@ -114,5 +100,10 @@ public class ApplicationScene extends Scene
 
         alert.setContentText(licencesText.toString());
         alert.show();
+    }
+
+    public void stop()
+    {
+        server.close();
     }
 }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.example.dto.Request;
 import org.example.dto.Response;
+import org.example.logs.Logs;
 
 import java.io.*;
 import java.net.Socket;
@@ -22,15 +23,29 @@ public class MLSConnection
 
     private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
 
-    private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+    private ScheduledExecutorService scheduler;
 
     private volatile Response token;
     private volatile ScheduledFuture<?> refreshTask;
+    private volatile boolean stopped = false;
+    private Logs logs = null;
 
-    public void start(String ip, int port)
+    public void setLogs(Logs logs)
+    {
+        this.logs = logs;
+    }
+
+    public synchronized void start(String ip, int port)
     {
         this.ip = ip;
         this.port = port;
+
+        this.stopped = false;
+
+        if (scheduler == null || scheduler.isShutdown() || scheduler.isTerminated())
+        {
+            scheduler = Executors.newSingleThreadScheduledExecutor();
+        }
     }
 
     public void setLicence(String licenceUserName, String licenceKey)
@@ -43,21 +58,17 @@ public class MLSConnection
     {
         try
         {
-            if (isTokenValid())
-            {
-                return token;
-            }
+            if(isTokenValid()) return token;
 
             Response newToken = fetchToken();
+            token = newToken;
 
-            if (newToken == null || !newToken.licence())
+            if(newToken == null || !newToken.licence())
             {
-                token = newToken;
                 cancelRefresh();
                 return token;
             }
 
-            token = newToken;
             scheduleRefresh(newToken);
 
             return token;
@@ -86,7 +97,6 @@ public class MLSConnection
         )
         {
             Request request = new Request(licenceUserName, licenceKey);
-
             String json = mapper.writeValueAsString(request);
 
             writer.write(json);
@@ -95,39 +105,45 @@ public class MLSConnection
 
             String responseRaw = reader.readLine();
 
-            return mapper.readValue(responseRaw, Response.class);
+            Response token = mapper.readValue(responseRaw, Response.class);
+            if(logs != null) logs.add("API: " + token.toString());
+
+            return token;
         }
     }
 
     private boolean isTokenValid()
     {
-        if (token == null) return false;
-        if (!token.licence()) return false;
-        if (token.expired() == null) return false;
+        if(token == null) return false;
+        if(!token.licence()) return false;
+        if(token.expired() == null) return false;
 
         return Instant.now().isBefore(token.expired());
     }
 
-    private void scheduleRefresh(Response t)
+    private void scheduleRefresh(Response token)
     {
+        if(stopped) return;
+        if(scheduler.isShutdown() || scheduler.isTerminated()) return;
+
         cancelRefresh();
 
-        if (t.expired() == null) return;
+        if(token.expired() == null) return;
 
-        long delay = Math.max(
-                1,
-                Duration.between(Instant.now(), t.expired()).toSeconds() + 1
-        );
+        long ttl = Duration.between(Instant.now(), token.expired()).toSeconds();
+        long delay = Math.max(1, ttl);
 
-        refreshTask = scheduler.schedule(
-                this::safeRefresh,
-                delay,
-                TimeUnit.SECONDS
-        );
+        try
+        {
+            refreshTask = scheduler.schedule(this::safeRefresh, delay, TimeUnit.SECONDS);
+        }
+        catch (RejectedExecutionException _) {}
     }
 
     private void safeRefresh()
     {
+        if(stopped) return;
+
         try
         {
             Response newToken = fetchToken();
@@ -157,7 +173,7 @@ public class MLSConnection
 
     private void cancelRefresh()
     {
-        if (refreshTask != null)
+        if(refreshTask != null)
         {
             refreshTask.cancel(false);
             refreshTask = null;
@@ -166,7 +182,14 @@ public class MLSConnection
 
     public void stop()
     {
+        stopped = true;
+
         cancelRefresh();
-        scheduler.shutdownNow();
+
+        if(scheduler != null)
+        {
+            scheduler.shutdownNow();
+            scheduler = null;
+        }
     }
 }

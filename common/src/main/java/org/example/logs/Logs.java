@@ -1,4 +1,4 @@
-package org.example.mls.logs;
+package org.example.logs;
 
 import javafx.application.Platform;
 import javafx.collections.FXCollections;

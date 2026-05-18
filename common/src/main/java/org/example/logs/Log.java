@@ -1,4 +1,4 @@
-package org.example.mls.logs;
+package org.example.logs;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;

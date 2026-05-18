@@ -12,6 +12,8 @@ public class MLSApplication extends Application {
 
         stage.setTitle("MLS Server");
         stage.setScene(scene);
+        stage.setAlwaysOnTop(Settings.alwaysOnTop);
+        stage.setOnCloseRequest(e -> scene.stop());
         stage.show();
     }
 

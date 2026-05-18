@@ -1,86 +1,77 @@
 package org.example.mls.licence;
 
 import java.time.Instant;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
 
 public class ActiveLicence
 {
-    private static final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
-
     private final LicenceReader.LicenceEntry entry;
 
-    private boolean occupied;
+    private String owner;
     private Instant expiry;
-    private ScheduledFuture<?> expiryTask;
 
     public ActiveLicence(LicenceReader.LicenceEntry entry)
     {
         this.entry = entry;
     }
 
-    public synchronized boolean tryOccupy()
+    public synchronized boolean tryAcquire(String user)
     {
-        if (occupied)
+        cleanupIfExpired();
+
+        // renew
+        if(user.equals(owner))
+        {
+            extend();
+            return true;
+        }
+
+        // occupied by someone else
+        if(owner != null)
         {
             return false;
         }
 
-        occupied = true;
-
-        if (entry.validationTime() > 0)
-        {
-            expiry = Instant.now().plusSeconds(entry.validationTime());
-
-            expiryTask = scheduler.schedule(
-                    this::release,
-                    entry.validationTime(),
-                    TimeUnit.SECONDS
-            );
-        }
+        // new acquire
+        owner = user;
+        extend();
 
         return true;
     }
 
-    public synchronized void release()
+    private void extend()
     {
-        occupied = false;
-        expiry = null;
-
-        if (expiryTask != null)
+        if(entry.validationTime() == 0)
         {
-            expiryTask.cancel(false);
-            expiryTask = null;
+            expiry = null;
+            return;
         }
+
+        expiry = Instant.now()
+                .plusSeconds(entry.validationTime());
     }
 
-    public boolean isExpired()
+    private void cleanupIfExpired()
     {
-        if(entry.validationTime() == 0) return false;
+        if(expiry == null)
+        {
+            return;
+        }
 
-        Instant e = expiry;
-        return e != null && Instant.now().isAfter(e);
-    }
-
-    public synchronized boolean isOccupied()
-    {
-        return occupied;
+        if(Instant.now().isAfter(expiry))
+        {
+            owner = null;
+            expiry = null;
+        }
     }
 
     public synchronized Instant getExpiry()
     {
+        cleanupIfExpired();
         return expiry;
     }
 
     public LicenceReader.LicenceEntry getEntry()
     {
         return entry;
-    }
-
-    public static void shutdownScheduler()
-    {
-        scheduler.shutdown();
     }
 }

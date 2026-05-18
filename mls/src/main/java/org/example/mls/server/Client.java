@@ -6,7 +6,7 @@ import org.example.dto.Request;
 import org.example.dto.Response;
 import org.example.mls.licence.LicenceManager;
 import org.example.mls.licence.LicenceResult;
-import org.example.mls.logs.Logs;
+import org.example.logs.Logs;
 import org.example.mls.utils.MD5LicenceKey;
 
 import java.io.*;
