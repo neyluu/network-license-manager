@@ -23,7 +23,7 @@ public class MLSConnection
 
     private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
 
-    private ScheduledExecutorService scheduler;
+    private volatile ScheduledExecutorService scheduler;
 
     private volatile Response token;
     private volatile ScheduledFuture<?> refreshTask;
@@ -186,6 +186,7 @@ public class MLSConnection
         stopped = true;
 
         cancelRefresh();
+        token = null;
 
         if(scheduler != null)
         {
