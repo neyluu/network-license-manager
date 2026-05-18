@@ -16,37 +16,33 @@ import java.util.List;
 
 public class DemoScene extends Scene
 {
-    private VBox layout;
+    private final TextField portInputField;
+    private final ComboBox<Request> comboBox = new ComboBox<>();
+    private final Button startButton = new Button("Connect");
+    private final Button stopButton = new Button("Stop");
+    private final Logs logs = new Logs();
 
-    private TextField portInputField;
-    private ComboBox<Request> comboBox = new ComboBox<>();
-    private Button start = new Button("Connect");
-    private Button stop = new Button("Stop");
-    private Logs logs = new Logs();
+    private final MLSConnection api = new MLSConnection();
 
-    private MLSConnection api = new MLSConnection();
+    private final List<Request> requests = List.of(
+            new Request("Dawid", "CA7976F952D10E93D0A3AA9DD38E8CB5"),
+            new Request("Invalid", "CA7976F952D10E93D0A3AA9DD38E8CBX"),
+            new Request("Admin", "E3AFED0047B08059D0FADA10F400C1E5"),
+            new Request("Jan", "E68564F23E0E939ACEA76DC3D2BC01BF"),
+            new Request("Adam", "7EFD721C8BFFF2937C66235F2D0DBAC1")
+    );
 
     public DemoScene()
     {
         super(new VBox(), 600, 400);
-
-        layout = (VBox) getRoot();
+        VBox layout = (VBox) getRoot();
 
         api.setLogs(logs);
 
         HBox container = new HBox();
         Label label = new Label("Select licence: ");
 
-        List<Request> requests = List.of(
-                new Request("Dawid", "CA7976F952D10E93D0A3AA9DD38E8CB5"),
-                new Request("Invalid", "CA7976F952D10E93D0A3AA9DD38E8CBX"),
-                new Request("Admin", "E3AFED0047B08059D0FADA10F400C1E5"),
-                new Request("Jan", "E68564F23E0E939ACEA76DC3D2BC01BF"),
-                new Request("Adam", "7EFD721C8BFFF2937C66235F2D0DBAC1")
-        );
-
         comboBox.getItems().addAll(requests);
-
         comboBox.setConverter(new StringConverter<>()
         {
             @Override
@@ -67,14 +63,21 @@ public class DemoScene extends Scene
         portInputField.setPromptText("PORT");
         portInputField.setTextFormatter(IntFormatter.get());
 
-        start.setOnAction(e -> onStart());
-        stop.setOnAction(e -> onStop());
-        stop.setDisable(true);
+        startButton.setOnAction(e -> onStart());
 
-        container.getChildren().addAll(portInputField, label, comboBox, start, stop);
+        stopButton.setOnAction(e -> onStop());
+        stopButton.setDisable(true);
+
+        container.getChildren().addAll(portInputField, label, comboBox, startButton, stopButton);
 
         LogsField logsField = new LogsField(logs);
+
         layout.getChildren().addAll(container, logsField);
+    }
+
+    public void stop()
+    {
+        api.stop();
     }
 
     private void onStart()
@@ -102,8 +105,8 @@ public class DemoScene extends Scene
         Response response = api.getLicenceToken();
         logs.add("APP: " + response.toString());
 
-        start.setDisable(true);
-        stop.setDisable(false);
+        startButton.setDisable(true);
+        stopButton.setDisable(false);
     }
 
     private void onStop()
@@ -111,12 +114,7 @@ public class DemoScene extends Scene
         api.stop();
         logs.add("Stopped!");
 
-        start.setDisable(false);
-        stop.setDisable(true);
-    }
-
-    public void stop()
-    {
-        api.stop();
+        startButton.setDisable(false);
+        stopButton.setDisable(true);
     }
 }

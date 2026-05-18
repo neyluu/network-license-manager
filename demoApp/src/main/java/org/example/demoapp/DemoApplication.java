@@ -5,9 +5,11 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-public class DemoApplication extends Application {
+public class DemoApplication extends Application
+{
     @Override
-    public void start(Stage stage) throws IOException {
+    public void start(Stage stage) throws IOException
+    {
         DemoScene scene = new DemoScene();
 
         stage.setTitle("Demo App");
@@ -21,5 +23,4 @@ public class DemoApplication extends Application {
     {
         launch();
     }
-
 }
