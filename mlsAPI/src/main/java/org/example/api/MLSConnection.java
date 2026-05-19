@@ -116,8 +116,7 @@ public class MLSConnection
     {
         if(token == null) return false;
         if(!token.licence()) return false;
-        if(token.licence() && token.expired() == null) return true;
-        if(token.expired() == null) return false;
+        if(token.expired() == null) return true;
 
         return Instant.now().isBefore(token.expired());
     }
@@ -129,10 +128,13 @@ public class MLSConnection
 
         cancelRefresh();
 
-        if(token.expired() == null) return;
+        if(token.expired() == null)
+        {
+            return;
+        }
 
         long ttl = Duration.between(Instant.now(), token.expired()).toSeconds();
-        long delay = Math.max(1, ttl);
+        long delay = Math.max(1, ttl + 1);
 
         try
         {

@@ -6,7 +6,6 @@ public class ActiveLicence
 {
     private final LicenceReader.LicenceEntry entry;
 
-    private String owner;
     private Instant expiry;
 
     public ActiveLicence(LicenceReader.LicenceEntry entry)
@@ -14,32 +13,25 @@ public class ActiveLicence
         this.entry = entry;
     }
 
-    public synchronized boolean tryAcquire(String user)
+    public synchronized boolean tryAcquire()
     {
         cleanupIfExpired();
 
-        if(user.equals(owner))
-        {
-            extend();
-            return true;
-        }
-
-        if(owner != null)
+        if(expiry != null && Instant.now().isBefore(expiry))
         {
             return false;
         }
 
-        owner = user;
-        extend();
+        lock();
 
         return true;
     }
 
-    private void extend()
+    private void lock()
     {
         if(entry.validationTime() == 0)
         {
-            expiry = null;
+            expiry = Instant.MAX;
             return;
         }
 
@@ -53,9 +45,13 @@ public class ActiveLicence
             return;
         }
 
+        if(expiry.equals(Instant.MAX))
+        {
+            return;
+        }
+
         if(Instant.now().isAfter(expiry))
         {
-            owner = null;
             expiry = null;
         }
     }
@@ -63,6 +59,12 @@ public class ActiveLicence
     public synchronized Instant getExpiry()
     {
         cleanupIfExpired();
+
+        if(expiry != null && expiry.equals(Instant.MAX))
+        {
+            return null;
+        }
+
         return expiry;
     }
 

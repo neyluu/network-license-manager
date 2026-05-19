@@ -23,7 +23,7 @@ public class LicenceManager
             return LicenceResult.noLicence();
         }
 
-        if (!licence.tryAcquire(user))
+        if (!licence.tryAcquire())
         {
             return LicenceResult.occupied();
         }
