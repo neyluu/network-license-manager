@@ -105,6 +105,9 @@ public class ServerScene extends Scene
 
     public void stop()
     {
-        server.close();
+        if(server != null)
+        {
+            server.close();
+        }
     }
 }
